@@ -1,4 +1,4 @@
-# MakeLogistics
+# MakeLogistcs
 
 Aplicacion Android para apoyar la gestion de manifiestos logisticos.
 
@@ -20,6 +20,8 @@ Aplicacion Android para apoyar la gestion de manifiestos logisticos.
 ```
 
 La URL del servicio se configura en `app/build.gradle.kts`. No agregues credenciales ni archivos locales al repositorio.
+
+La aplicación intenta conectarse a la API configurada al iniciar. El interruptor superior permite activar el modo de prueba offline, que utiliza los datos de ejemplo guardados en SQLite. Si el servidor no responde, la app conserva el acceso a los datos locales y muestra un aviso.
 
 ## Colaboracion
 

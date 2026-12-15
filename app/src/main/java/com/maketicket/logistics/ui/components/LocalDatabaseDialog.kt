@@ -1,6 +1,8 @@
 package com.maketicket.logistics.ui.components
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -47,6 +50,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -63,6 +68,7 @@ import com.maketicket.logistics.ui.theme.StatusGreen
 import com.maketicket.logistics.ui.theme.StatusOrange
 import com.maketicket.logistics.ui.theme.StatusRed
 import com.maketicket.logistics.util.DateUtils
+import com.maketicket.logistics.util.QrCodeGenerator
 
 /**
  * Diálogo rápido para registrar una nueva Jornada (Interna o Externa) en la base de datos local.
@@ -331,23 +337,34 @@ fun LocalDatabaseManagerDialog(
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "QR/Serial: ${item.serial} • ID: ${item.idSerial}",
+                                            text = "Código QR: ${item.qrLookupCode}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = "Serial: ${item.serial} • ID: ${item.idSerial}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Surface(color = statusColor, shape = RoundedCornerShape(6.dp)) {
-                                        Text(
-                                            text = if (item.tipo == TipoItem.REUTILIZABLE) {
-                                                item.estatus.apiValue
-                                            } else {
-                                                "Stock: ${item.stockDisponible}"
-                                            },
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                        )
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        InventoryQrImage(item.qrLookupCode)
+                                        Surface(color = statusColor, shape = RoundedCornerShape(6.dp)) {
+                                            Text(
+                                                text = if (item.tipo == TipoItem.REUTILIZABLE) {
+                                                    item.estatus.apiValue
+                                                } else {
+                                                    "Stock: ${item.stockDisponible}"
+                                                },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color.White,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -393,6 +410,28 @@ fun LocalDatabaseManagerDialog(
             onDismiss = { showNewItem = false }
         )
     }
+}
+
+@Composable
+private fun InventoryQrImage(code: String) {
+    val bitmap = remember(code) {
+        val matrix = QrCodeGenerator.encode(code)
+        val pixels = IntArray(matrix.width * matrix.height) { index ->
+            val x = index % matrix.width
+            val y = index / matrix.width
+            if (matrix[x, y]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+        }
+        Bitmap.createBitmap(matrix.width, matrix.height, Bitmap.Config.ARGB_8888).apply {
+            setPixels(pixels, 0, matrix.width, 0, 0, matrix.width, matrix.height)
+        }
+    }
+
+    Image(
+        bitmap = bitmap.asImageBitmap(),
+        contentDescription = "Código QR: $code",
+        contentScale = ContentScale.Fit,
+        modifier = Modifier.size(72.dp)
+    )
 }
 
 @Composable

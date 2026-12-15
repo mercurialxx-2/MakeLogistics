@@ -96,7 +96,7 @@ fun ManifestListScreen(
     Scaffold(
         topBar = {
             LogisticsTopBar(
-                title = "MakeTicket Logistics",
+                title = "MakeLogistcs",
                 subtitle = "Manifiestos de Salida y Reingreso",
                 isDemoMode = state.isDemoMode,
                 onToggleDemoMode = viewModel::setDemoMode

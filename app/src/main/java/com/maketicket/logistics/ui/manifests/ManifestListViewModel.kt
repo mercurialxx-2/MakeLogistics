@@ -135,7 +135,7 @@ class ManifestListViewModel(
         viewModelScope.launch {
             isLoading.value = true
             when (val res = repository.refreshManifests()) {
-                is RepoResult.Success -> bannerMessage.value = null
+                is RepoResult.Success -> bannerMessage.value = res.message
                 is RepoResult.Error -> bannerMessage.value = res.message
             }
             isLoading.value = false

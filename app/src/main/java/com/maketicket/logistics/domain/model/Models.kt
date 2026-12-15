@@ -89,7 +89,7 @@ data class InventoryItem(
         get() = estatus == EstatusEquipo.OPERATIVO
 
     val qrLookupCode: String
-        get() = serial.ifBlank { idSerial }
+        get() = serial.ifBlank { idSerial.ifBlank { id } }
 }
 
 data class ManifestItem(

@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MakeTicketLogistics"
+rootProject.name = "MakeLogistcs"
 include(":app")
