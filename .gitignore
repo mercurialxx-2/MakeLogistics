@@ -13,6 +13,16 @@ captures/
 # Local machine configuration
 local.properties
 
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+ios/Flutter/.last_build_id
+
 # Signing credentials and build artifacts
 *.jks
 *.keystore
